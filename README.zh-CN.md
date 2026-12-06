@@ -52,6 +52,7 @@ python3 build.py
 2. Surge 是否需要 `HomeProxy`（需要时可直接输入独立订阅链接或单条节点行）
 3. 是否将规则源替换为自建镜像域名（如 Cloudflare Pages）
 4. 可选填入你的订阅链接（直接回车则保留占位符）
+5. 可选自定义输出文件名（默认 `clash.yaml` / `surge.conf`）
 
 ### 2. 命令行模式（适合自动化脚本）
 
@@ -70,8 +71,11 @@ python3 build.py surge \
   --surge-url "https://你的主订阅链接" \
   --homeproxy "https://你的HomeProxy订阅链接"
 
-# 同时生成指向自建镜像域名的 *.cf.yaml / *.cf.conf
-python3 build.py all --cf-url "https://your-project.pages.dev"
+# 同时生成指向自建镜像域名的 *.cf.yaml / *.cf.conf，并自定义输出文件名
+python3 build.py all \
+  --clash-name my_clash \
+  --surge-name my_surge \
+  --cf-url "https://your-project.pages.dev"
 ```
 
 生成的配置文件（默认不进 Git）：

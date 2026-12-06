@@ -52,6 +52,7 @@ Follow the prompts to choose:
 2. Whether to include `HomeProxy` in Surge (and optionally enter a standalone HomeProxy URL or single node line)
 3. Whether to rewrite ruleset URLs to your own mirror domain (e.g. Cloudflare Pages)
 4. Optional subscription URLs (or leave blank to keep placeholders)
+5. Optional custom output filenames (defaults to `clash.yaml` / `surge.conf`)
 
 ### 2. CLI Mode (Non-Interactive)
 
@@ -70,8 +71,11 @@ python3 build.py surge \
   --surge-url "https://your-main-surge-url" \
   --homeproxy "https://your-homeproxy-surge-url"
 
-# Also generate *.cf.yaml / *.cf.conf pointing to your own mirror domain
-python3 build.py all --cf-url "https://your-project.pages.dev"
+# Also generate *.cf.yaml / *.cf.conf pointing to your own mirror domain with custom names
+python3 build.py all \
+  --clash-name my_clash \
+  --surge-name my_surge \
+  --cf-url "https://your-project.pages.dev"
 ```
 
 Generated files (git-ignored):

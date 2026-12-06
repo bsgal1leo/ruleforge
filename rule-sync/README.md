@@ -68,8 +68,11 @@ When you see `Cloudflare Pages deploy succeeded.`, open `https://<your-project>.
 | `RUN_ON_START` | No | `true` | Run a full sync immediately on container start |
 | `REQUEST_DELAY_MIN` / `MAX` | No | `0.3` / `0.8` | Random delay (seconds) between upstream requests |
 | `FAIL_ON_MISSING` | No | `true` | Abort publish if any rule fails with no local cache |
+| `PAGE_TITLE` | No | `RuleForge Mirror Status` | Custom title for the Cloudflare Pages status page (`index.html`) |
 | `CF_BASE_URL` | No | — | Public base URL (e.g. `https://rules.example.com`) for hosted configs |
 | `CONFIG_SECRET_PATH` | No | — | Random secret path prefix for hosted configs (e.g. `cfg-8f3a9c21`) |
+| `HOSTED_CLASH_NAME` | No | `clash.yaml` | Custom filename for hosted Clash config |
+| `HOSTED_SURGE_NAME` | No | `surge.conf` | Custom filename for hosted Surge managed config |
 | `CLASH_PROVIDER_URL` | No | — | Subscription URL injected into hosted `clash.yaml` |
 | `SURGE_POLICY_PATH` | No | — | Main Surge subscription URL injected into hosted `surge.conf` |
 | `SURGE_HOMEPROXY` | No | — | Optional standalone Surge HomeProxy subscription URL or single `[Proxy]` node line |

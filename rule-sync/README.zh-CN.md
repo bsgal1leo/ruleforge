@@ -68,8 +68,11 @@ docker compose logs -f
 | `RUN_ON_START` | 否 | `true` | 容器启动时是否立即同步一次 |
 | `REQUEST_DELAY_MIN` / `MAX` | 否 | `0.3` / `0.8` | 串行请求上游时的随机间隔（秒） |
 | `FAIL_ON_MISSING` | 否 | `true` | 无本地缓存且上游失败时是否中止发布 |
+| `PAGE_TITLE` | 否 | `RuleForge Mirror Status` | 自定义 Cloudflare Pages 状态页（`index.html`）标题 |
 | `CF_BASE_URL` | 否 | — | 托管配置使用的对外域名（如 `https://rules.example.com`） |
 | `CONFIG_SECRET_PATH` | 否 | — | 托管配置的私密随机路径前缀（如 `cfg-8f3a9c21`） |
+| `HOSTED_CLASH_NAME` | 否 | `clash.yaml` | 自定义托管 Clash 配置文件名 |
+| `HOSTED_SURGE_NAME` | 否 | `surge.conf` | 自定义托管 Surge 配置文件名 |
 | `CLASH_PROVIDER_URL` | 否 | — | 注入到托管 `clash.yaml` 的订阅链接 |
 | `SURGE_POLICY_PATH` | 否 | — | 注入到托管 `surge.conf` 的主订阅链接 |
 | `SURGE_HOMEPROXY` | 否 | — | 可选：Surge 独立 HomeProxy 订阅链接或单条 `[Proxy]` 节点行 |
