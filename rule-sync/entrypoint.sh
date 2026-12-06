@@ -1,8 +1,14 @@
 #!/bin/sh
 set -eu
 
-# Persist container env vars so Alpine crond jobs can read them
-env | grep -E '^(CF_|CLOUDFLARE_|CONFIG_SECRET_PATH|PAGE_TITLE|HOSTED_|DATA_DIR|REPO_URL|REPO_BRANCH|REQUEST_|FAIL_ON_MISSING|CLASH_PROVIDER_URL|SURGE_POLICY_PATH|SURGE_HOMEPROXY|HTTP_PROXY|HTTPS_PROXY|NO_PROXY|http_proxy|https_proxy|no_proxy|TZ)=' > /tmp/sync.env || true
+# Persist container env vars safely (shell-quoted) so Alpine crond jobs can source them
+python3 - <<'PY' > /tmp/sync.env
+import os, re, shlex
+pat = re.compile(r'^(CF_|CLOUDFLARE_|CONFIG_SECRET_PATH|PAGE_TITLE|HOSTED_|DATA_DIR|REPO_URL|REPO_BRANCH|REQUEST_|FAIL_ON_MISSING|CLASH_PROVIDER_URL|SURGE_POLICY_PATH|SURGE_HOMEPROXY|HTTP_PROXY|HTTPS_PROXY|NO_PROXY|http_proxy|https_proxy|no_proxy|TZ)')
+for k, v in os.environ.items():
+    if pat.match(k):
+        print(f"{k}={shlex.quote(v)}")
+PY
 
 # Install /usr/local/bin/sync-now (pull latest repo -> build configs -> sync rules -> deploy CF Pages)
 cat <<'EOF' > /usr/local/bin/sync-now
