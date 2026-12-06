@@ -6,7 +6,7 @@ Clean, source-only routing rulesets and configuration templates for **Clash / Mi
 
 ## Highlights
 
-- **Source-Only Repository**: Generated configs (`*.substore.yaml`, `Kenco_Surge_SubStore.conf`, `*.cf.*`) are ignored by Git so the repository stays clean and easy to fork/customize.
+- **Source-Only Repository**: Generated configs (`clash.yaml`, `surge.conf`, `*.cf.*`) are ignored by Git so the repository stays clean and easy to fork/customize.
 - **Unified Builder (`build.py`)**: One zero-dependency Python 3 script generates both Clash/Mihomo and Surge 5 configs, validates proxy-group references automatically, and offers an interactive menu.
 - **No Sub-Store Required**: Works directly with native Clash / Surge subscription URLs. For Surge users who need a separate back-home proxy (`HomeProxy`), `build.py` supports injecting a standalone subscription URL, a single `[Proxy]` node line, or stripping `HomeProxy` completely.
 - **Anti-Rate-Limit Mirror (`rule-sync/`)**: Optional self-hosted Docker service that watches Git commits, fetches & validates all external rulesets with local cache fallback, and atomically deploys to your own **Cloudflare Pages** (plus optional private hosted `clash.yaml` & `#!MANAGED-CONFIG` `surge.conf`).
@@ -20,11 +20,11 @@ ruleforge/
 ├── build.py                                  # Unified interactive & CLI config generator
 ├── Rule/                                     # Custom rulesets (Synology, Futu, Longbridge, PT, HomeProxy, etc.)
 ├── Clash/
-│   ├── clash_rule_base.yaml                  # Mihomo / OpenClash base template (DNS, ports, core options)
-│   └── Kenco_Online_Full_Without_Back_Home.ini  # Clash rulesets & proxy groups source
+│   ├── base.yaml                  # Mihomo / OpenClash base template (DNS, ports, core options)
+│   └── rules.ini  # Clash rulesets & proxy groups source
 ├── Surge5/
-│   ├── surge_base.conf                       # Surge base template ([General], [SSID Setting], [URL Rewrite], [MITM])
-│   └── Kenco_Surge_Rules.conf                # Surge [Proxy], [Proxy Group], and [Rule] source
+│   ├── base.conf                       # Surge base template ([General], [SSID Setting], [URL Rewrite], [MITM])
+│   └── rules.conf                # Surge [Proxy], [Proxy Group], and [Rule] source
 └── rule-sync/                                # Optional Docker service for syncing rules to Cloudflare Pages
     ├── sync.py                               # Fetcher, integrity validator, cache fallback & CF deployer
     ├── Dockerfile
@@ -75,8 +75,8 @@ python3 build.py all --cf-url "https://your-project.pages.dev"
 ```
 
 Generated files (git-ignored):
-- `Clash/Kenco_Online_Full_Without_Back_Home.substore.yaml` (and `.cf.yaml`)
-- `Surge5/Kenco_Surge_SubStore.conf` (and `.cf.conf`)
+- `Clash/clash.yaml` (and `.cf.yaml`)
+- `Surge5/surge.conf` (and `.cf.conf`)
 
 ---
 
@@ -84,11 +84,11 @@ Generated files (git-ignored):
 
 - **Custom domain/IP lists**: Edit files under `Rule/`.
 - **Clash / OpenClash**:
-  - Edit `Clash/clash_rule_base.yaml` for DNS, ports, and Mihomo core settings.
-  - Edit `Clash/Kenco_Online_Full_Without_Back_Home.ini` for rulesets and proxy groups.
+  - Edit `Clash/base.yaml` for DNS, ports, and Mihomo core settings.
+  - Edit `Clash/rules.ini` for rulesets and proxy groups.
 - **Surge 5 (iOS & macOS)**:
-  - Edit `Surge5/surge_base.conf` for `[General]`, `[SSID Setting]` (e.g. auto-suspend on home Wi-Fi), `[URL Rewrite]`, and `[MITM]`.
-  - Edit `Surge5/Kenco_Surge_Rules.conf` for `[Proxy Group]` and `[Rule]`.
+  - Edit `Surge5/base.conf` for `[General]`, `[SSID Setting]` (e.g. auto-suspend on home Wi-Fi), `[URL Rewrite]`, and `[MITM]`.
+  - Edit `Surge5/rules.conf` for `[Proxy Group]` and `[Rule]`.
 
 Run `python3 build.py` after any edit to validate and regenerate configs.
 

@@ -2,14 +2,14 @@
 """Unified config builder for Clash (Mihomo/OpenClash) and Surge 5.
 
 Source files (tracked in Git):
-    Clash/clash_rule_base.yaml
-    Clash/Kenco_Online_Full_Without_Back_Home.ini
-    Surge5/surge_base.conf
-    Surge5/Kenco_Surge_Rules.conf
+    Clash/base.yaml
+    Clash/rules.ini
+    Surge5/base.conf
+    Surge5/rules.conf
 
 Generated outputs (ignored by Git):
-    Clash/Kenco_Online_Full_Without_Back_Home.substore.yaml
-    Surge5/Kenco_Surge_SubStore.conf
+    Clash/clash.yaml
+    Surge5/surge.conf
 
 Usage:
     python3 build.py                                  # Build both Clash & Surge
@@ -33,13 +33,13 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 
-DEFAULT_CLASH_INI = ROOT / "Clash/Kenco_Online_Full_Without_Back_Home.ini"
-DEFAULT_CLASH_BASE = ROOT / "Clash/clash_rule_base.yaml"
-DEFAULT_CLASH_OUTPUT = ROOT / "Clash/Kenco_Online_Full_Without_Back_Home.substore.yaml"
+DEFAULT_CLASH_INI = ROOT / "Clash/rules.ini"
+DEFAULT_CLASH_BASE = ROOT / "Clash/base.yaml"
+DEFAULT_CLASH_OUTPUT = ROOT / "Clash/clash.yaml"
 
-DEFAULT_SURGE_BASE = ROOT / "Surge5/surge_base.conf"
-DEFAULT_SURGE_RULES = ROOT / "Surge5/Kenco_Surge_Rules.conf"
-DEFAULT_SURGE_OUTPUT = ROOT / "Surge5/Kenco_Surge_SubStore.conf"
+DEFAULT_SURGE_BASE = ROOT / "Surge5/base.conf"
+DEFAULT_SURGE_RULES = ROOT / "Surge5/rules.conf"
+DEFAULT_SURGE_OUTPUT = ROOT / "Surge5/surge.conf"
 
 SURGE_SECTION_ORDER = (
     "[General]",

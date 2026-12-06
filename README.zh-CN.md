@@ -6,7 +6,7 @@
 
 ## 核心特性
 
-- **源码与产物分离**：仓库只保留干净的规则与配置源码，生成的最终配置（`*.substore.yaml`、`Kenco_Surge_SubStore.conf`、`*.cf.*`）均已加入 `.gitignore`，方便任何人拉取后自由 DIY。
+- **源码与产物分离**：仓库只保留干净的规则与配置源码，生成的最终配置（`clash.yaml`、`surge.conf`、`*.cf.*`）均已加入 `.gitignore`，方便任何人拉取后自由 DIY。
 - **统一构建脚本（`build.py`）**：零第三方依赖的 Python 3 脚本，支持交互式中文菜单和命令行参数，一键生成并自动校验 Clash 与 Surge 配置的策略组引用。
 - **零 Sub-Store 依赖**：直接使用机场原生 Clash / Surge 订阅链接即可。Surge 端内置 `HomeProxy`（回家代理）开关，支持直接填独立回家订阅、单条 `[Proxy]` 节点行，或一键彻底移除 `HomeProxy`。
 - **自建防限流镜像（`rule-sync/`）**：可选的 Docker 服务，自动监听 Git 新提交 + 每日错峰全量刷新上游规则，校验通过并配合本地缓存兜底后直推你自己的 **Cloudflare Pages**（还支持私密托管 `clash.yaml` 和带 `#!MANAGED-CONFIG` 的 `surge.conf`）。
@@ -20,11 +20,11 @@ ruleforge/
 ├── build.py                                  # Clash & Surge 统一构建脚本（交互菜单 + CLI）
 ├── Rule/                                     # 自定义分流规则（群晖、富途、长桥、PT、HomeProxy 等）
 ├── Clash/
-│   ├── clash_rule_base.yaml                  # Mihomo / OpenClash 基础配置（DNS、端口、内核参数）
-│   └── Kenco_Online_Full_Without_Back_Home.ini  # Clash 规则与策略组源码
+│   ├── base.yaml                  # Mihomo / OpenClash 基础配置（DNS、端口、内核参数）
+│   └── rules.ini  # Clash 规则与策略组源码
 ├── Surge5/
-│   ├── surge_base.conf                       # Surge 基础配置（[General]、[SSID Setting]、[URL Rewrite]、[MITM]）
-│   └── Kenco_Surge_Rules.conf                # Surge [Proxy]、[Proxy Group] 与 [Rule] 源码
+│   ├── base.conf                       # Surge 基础配置（[General]、[SSID Setting]、[URL Rewrite]、[MITM]）
+│   └── rules.conf                # Surge [Proxy]、[Proxy Group] 与 [Rule] 源码
 └── rule-sync/                                # 可选：Docker 定时同步规则到 Cloudflare Pages
     ├── sync.py                               # 规则拉取、完整性校验、缓存兜底与 CF 部署脚本
     ├── Dockerfile
@@ -75,8 +75,8 @@ python3 build.py all --cf-url "https://your-project.pages.dev"
 ```
 
 生成的配置文件（默认不进 Git）：
-- `Clash/Kenco_Online_Full_Without_Back_Home.substore.yaml`（及 `.cf.yaml`）
-- `Surge5/Kenco_Surge_SubStore.conf`（及 `.cf.conf`）
+- `Clash/clash.yaml`（及 `.cf.yaml`）
+- `Surge5/surge.conf`（及 `.cf.conf`）
 
 ---
 
@@ -84,11 +84,11 @@ python3 build.py all --cf-url "https://your-project.pages.dev"
 
 - **自定义域名 / IP 列表**：直接编辑 `Rule/` 目录下的规则文件。
 - **Clash / OpenClash**：
-  - 修改 DNS、端口、内核参数 → 编辑 `Clash/clash_rule_base.yaml`。
-  - 增删规则集、调整策略组 → 编辑 `Clash/Kenco_Online_Full_Without_Back_Home.ini`。
+  - 修改 DNS、端口、内核参数 → 编辑 `Clash/base.yaml`。
+  - 增删规则集、调整策略组 → 编辑 `Clash/rules.ini`。
 - **Surge 5（iOS & macOS 共用）**：
-  - 修改基础项、在家 Wi-Fi 自动暂停（`[SSID Setting]`）、重写与 MITM → 编辑 `Surge5/surge_base.conf`。
-  - 增删规则集、调整策略组 → 编辑 `Surge5/Kenco_Surge_Rules.conf`。
+  - 修改基础项、在家 Wi-Fi 自动暂停（`[SSID Setting]`）、重写与 MITM → 编辑 `Surge5/base.conf`。
+  - 增删规则集、调整策略组 → 编辑 `Surge5/rules.conf`。
 
 修改完成后执行 `python3 build.py` 即可校验并重新生成最终配置。
 

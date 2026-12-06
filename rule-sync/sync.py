@@ -39,8 +39,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_REPO_ROOT = Path(os.environ.get("REPO_ROOT", SCRIPT_DIR.parent))
 DEFAULT_DATA_DIR = Path(os.environ.get("DATA_DIR", SCRIPT_DIR / "data"))
 
-CLASH_SOURCE_REL = Path("Clash/Kenco_Online_Full_Without_Back_Home.substore.yaml")
-SURGE_SOURCE_REL = Path("Surge5/Kenco_Surge_SubStore.conf")
+CLASH_SOURCE_REL = Path("Clash/clash.yaml")
+SURGE_SOURCE_REL = Path("Surge5/surge.conf")
 
 OWN_REPO_RULE_RE = re.compile(
     r"^https://raw\.githubusercontent\.com/bsgal1leo/ruleforge/(?:refs/heads/)?main/Rule/(.+)$"
