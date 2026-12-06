@@ -19,8 +19,8 @@ rule-sync/.env
 rule-sync/data/
 
 # 构建产物（由 python3 build.py / rule-sync/sync.py 生成，不进 Git）
-Clash/clash.yaml
-Clash/*.cf.yaml
-Clash/*.substore.yaml
-Surge5/surge.conf
-Surge5/*.cf.conf
+Clash/*.yaml
+!Clash/base.yaml
+Surge5/*.conf
+!Surge5/base.conf
+!Surge5/rules.conf

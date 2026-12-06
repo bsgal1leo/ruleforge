@@ -445,12 +445,13 @@ def sync_all(
 
 def render_index_html(summary: dict) -> str:
     st = summary["stats"]
+    page_title = os.environ.get("PAGE_TITLE", "RuleForge Mirror Status").strip() or "RuleForge Mirror Status"
     return (
         "<!doctype html><html><head><meta charset='utf-8'>"
-        "<title>Rules Mirror Status</title>"
+        f"<title>{page_title}</title>"
         "<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;}"
         "code{background:#f3f4f6;padding:2px 6px;border-radius:4px;}</style></head><body>"
-        "<h1>Rules Mirror Status</h1>"
+        f"<h1>{page_title}</h1>"
         f"<p>Last Sync (UTC): <code>{summary['updated_at_utc']}</code></p>"
         f"<p>Total: <b>{summary['total']}</b> | Local: {st['local']} | Updated: {st['updated']} | "
         f"Unchanged(304): {st['not_modified']} | Cache Fallback: {st['fallback_cache']} | Missing: {st['missing']}</p>"
@@ -549,18 +550,17 @@ def render_rewritten_surge(
 
 
 def rewrite_client_configs(
-    repo_root: Path,
+    clash_src: Path,
+    surge_src: Path,
     clash_items: list[RuleItem],
     surge_items: list[RuleItem],
     base_url: str,
 ) -> None:
-    clash_src = repo_root / CLASH_SOURCE_REL
     if clash_src.exists():
         clash_dst = clash_src.with_name(clash_src.stem + ".cf.yaml")
         clash_dst.write_text(render_rewritten_clash(clash_src, clash_items, base_url), encoding="utf-8")
         log("INFO", f"Generated Clash CF config: {clash_dst}")
 
-    surge_src = repo_root / SURGE_SOURCE_REL
     if surge_src.exists():
         surge_dst = surge_src.with_name(surge_src.stem + ".cf.conf")
         surge_dst.write_text(render_rewritten_surge(surge_src, surge_items, base_url), encoding="utf-8")
@@ -568,41 +568,45 @@ def rewrite_client_configs(
 
 
 def publish_hosted_configs(
-    repo_root: Path,
+    clash_src: Path,
+    surge_src: Path,
     dist_dir: Path,
     clash_items: list[RuleItem],
     surge_items: list[RuleItem],
 ) -> None:
-    """Optionally emit private hosted clash.yaml & surge.conf inside dist/<CONFIG_SECRET_PATH>/."""
+    """Optionally emit private hosted Clash & Surge configs inside dist/<CONFIG_SECRET_PATH>/."""
     cf_base_url = os.environ.get("CF_BASE_URL", "").strip().rstrip("/")
     secret_path = os.environ.get("CONFIG_SECRET_PATH", "").strip().strip("/")
     if not (cf_base_url and secret_path):
         return
 
+    clash_name = os.environ.get("HOSTED_CLASH_NAME", "clash.yaml").strip() or "clash.yaml"
+    surge_name = os.environ.get("HOSTED_SURGE_NAME", "surge.conf").strip() or "surge.conf"
+
     out_dir = dist_dir / secret_path
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    clash_src = repo_root / CLASH_SOURCE_REL
     if clash_src.exists():
-        (out_dir / "clash.yaml").write_text(
+        (out_dir / clash_name).write_text(
             render_rewritten_clash(clash_src, clash_items, cf_base_url), encoding="utf-8"
         )
-        log("INFO", "Prepared private hosted Clash config (clash.yaml).")
+        log("INFO", f"Prepared private hosted Clash config ({clash_name}).")
 
-    surge_src = repo_root / SURGE_SOURCE_REL
     if surge_src.exists():
-        managed_url = f"{cf_base_url}/{secret_path}/surge.conf"
-        (out_dir / "surge.conf").write_text(
+        managed_url = f"{cf_base_url}/{secret_path}/{surge_name}"
+        (out_dir / surge_name).write_text(
             render_rewritten_surge(surge_src, surge_items, cf_base_url, managed_url=managed_url),
             encoding="utf-8",
         )
-        log("INFO", "Prepared private hosted Surge managed config (surge.conf).")
+        log("INFO", f"Prepared private hosted Surge managed config ({surge_name}).")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync Clash & Surge rules and deploy to Cloudflare Pages.")
     parser.add_argument("--repo-root", type=Path, default=DEFAULT_REPO_ROOT)
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
+    parser.add_argument("--clash-file", type=Path, default=None, help="Custom Clash config path.")
+    parser.add_argument("--surge-file", type=Path, default=None, help="Custom Surge config path.")
     parser.add_argument("--dry-run", action="store_true", help="Only parse configs and print planned targets.")
     parser.add_argument("--no-deploy", action="store_true", help="Sync locally without deploying to Cloudflare.")
     parser.add_argument("--rewrite-base-url", default="", help="Generate *.cf.yaml / *.cf.conf using this base URL.")
@@ -613,13 +617,15 @@ def main() -> int:
     parser.add_argument("--retries", type=int, default=int(os.environ.get("REQUEST_RETRIES", "3")))
     args = parser.parse_args()
 
-    clash_items = parse_clash_rules(args.repo_root / CLASH_SOURCE_REL)
-    surge_items = parse_surge_rules(args.repo_root / SURGE_SOURCE_REL)
+    clash_src = args.clash_file or (args.repo_root / CLASH_SOURCE_REL)
+    surge_src = args.surge_file or (args.repo_root / SURGE_SOURCE_REL)
+    clash_items = parse_clash_rules(clash_src)
+    surge_items = parse_surge_rules(surge_src)
     all_items = clash_items + surge_items
     log("INFO", f"Discovered {len(clash_items)} Clash rules and {len(surge_items)} Surge rules (total {len(all_items)}).")
 
     if args.rewrite_base_url:
-        rewrite_client_configs(args.repo_root, clash_items, surge_items, args.rewrite_base_url)
+        rewrite_client_configs(clash_src, surge_src, clash_items, surge_items, args.rewrite_base_url)
         if args.rewrite_only:
             return 0
 
@@ -646,7 +652,7 @@ def main() -> int:
     if not ok:
         return 1
 
-    publish_hosted_configs(args.repo_root, dist_dir, clash_items, surge_items)
+    publish_hosted_configs(clash_src, surge_src, dist_dir, clash_items, surge_items)
 
     if args.no_deploy:
         log("INFO", "Skipping Cloudflare Pages deploy (--no-deploy).")

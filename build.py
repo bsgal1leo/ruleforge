@@ -512,7 +512,17 @@ def prompt_choice(title: str, options: list[str], default: str = "1") -> str:
         print("输入无效，请重新选择。")
 
 
-def run_interactive() -> tuple[str, str, str, str, bool, str]:
+def resolve_output_path(default_path: Path, custom_name: str, default_ext: str) -> Path:
+    name = custom_name.strip()
+    if not name:
+        return default_path
+    p = Path(name)
+    if not p.suffix:
+        p = p.with_suffix(default_ext)
+    return p if p.is_absolute() or p.parent != Path(".") else default_path.parent / p.name
+
+
+def run_interactive() -> tuple[str, str, str, str, bool, str, Path, Path]:
     print("=== Rules 配置生成工具 ===")
 
     t_choice = prompt_choice(
@@ -572,8 +582,18 @@ def run_interactive() -> tuple[str, str, str, str, bool, str]:
         if entered:
             surge_url = entered
 
+    clash_out = DEFAULT_CLASH_OUTPUT
+    surge_out = DEFAULT_SURGE_OUTPUT
+    print("\n可选：自定义输出文件名（直接回车使用默认名）")
+    if target in ("all", "clash"):
+        entered = input(f"  Clash 输出文件名 (默认 {DEFAULT_CLASH_OUTPUT.name}): ").strip()
+        clash_out = resolve_output_path(DEFAULT_CLASH_OUTPUT, entered, ".yaml")
+    if target in ("all", "surge"):
+        entered = input(f"  Surge 输出文件名 (默认 {DEFAULT_SURGE_OUTPUT.name}): ").strip()
+        surge_out = resolve_output_path(DEFAULT_SURGE_OUTPUT, entered, ".conf")
+
     print()
-    return target, clash_url, surge_url, cf_base_url, include_homeproxy, homeproxy_spec
+    return target, clash_url, surge_url, cf_base_url, include_homeproxy, homeproxy_spec, clash_out, surge_out
 
 
 def main() -> None:
@@ -596,6 +616,16 @@ def main() -> None:
         help="Surge policy-path subscription URL.",
     )
     parser.add_argument(
+        "--clash-name",
+        default=os.environ.get("CLASH_OUTPUT_NAME", ""),
+        help="Custom Clash output filename (default: clash.yaml).",
+    )
+    parser.add_argument(
+        "--surge-name",
+        default=os.environ.get("SURGE_OUTPUT_NAME", ""),
+        help="Custom Surge output filename (default: surge.conf).",
+    )
+    parser.add_argument(
         "--cf-url",
         default="",
         help="Also generate *.cf.yaml / *.cf.conf pointing to this custom mirror base URL.",
@@ -615,7 +645,9 @@ def main() -> None:
     # Interactive menu when invoked with no arguments in a terminal
     if len(sys.argv) == 1 and sys.stdin.isatty():
         try:
-            target, clash_url, surge_url, cf_url, include_homeproxy, homeproxy_spec = run_interactive()
+            target, clash_url, surge_url, cf_url, include_homeproxy, homeproxy_spec, clash_out, surge_out = (
+                run_interactive()
+            )
         except (KeyboardInterrupt, EOFError):
             print("\n已取消。")
             return
@@ -626,14 +658,16 @@ def main() -> None:
         cf_url = args.cf_url
         include_homeproxy = not args.no_homeproxy
         homeproxy_spec = args.homeproxy
+        clash_out = resolve_output_path(DEFAULT_CLASH_OUTPUT, args.clash_name, ".yaml")
+        surge_out = resolve_output_path(DEFAULT_SURGE_OUTPUT, args.surge_name, ".conf")
 
     if target in ("all", "clash"):
-        build_clash(DEFAULT_CLASH_INI, DEFAULT_CLASH_BASE, DEFAULT_CLASH_OUTPUT, clash_url)
+        build_clash(DEFAULT_CLASH_INI, DEFAULT_CLASH_BASE, clash_out, clash_url)
     if target in ("all", "surge"):
         build_surge(
             DEFAULT_SURGE_BASE,
             DEFAULT_SURGE_RULES,
-            DEFAULT_SURGE_OUTPUT,
+            surge_out,
             surge_url,
             include_homeproxy=include_homeproxy,
             homeproxy_spec=homeproxy_spec,
@@ -642,10 +676,18 @@ def main() -> None:
     if cf_url:
         sync_script = ROOT / "rule-sync" / "sync.py"
         if sync_script.exists():
-            subprocess.run(
-                [sys.executable, str(sync_script), "--rewrite-only", "--rewrite-base-url", cf_url],
-                check=True,
-            )
+            cmd = [
+                sys.executable,
+                str(sync_script),
+                "--rewrite-only",
+                "--rewrite-base-url",
+                cf_url,
+                "--clash-file",
+                str(clash_out),
+                "--surge-file",
+                str(surge_out),
+            ]
+            subprocess.run(cmd, check=True)
 
 
 if __name__ == "__main__":
